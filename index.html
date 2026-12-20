@@ -100,36 +100,26 @@ const projection = d3.geoNaturalEarth1()
 .scale(155).translate([450,215]);
 const path = d3.geoPath(projection);
 
+
 function selectCountry(feature) {
- selected = feature;
- const id = String(feature.id);
- let name = countryNames[id] || feature.properties.name || "Unknown Country";
- document.getElementById("countryName").textContent = name;
- document.getElementById("leaderList").innerHTML =
- '<h3>'+name+'</h3>'+
- '<p class="muted">Verified leader profiles will be added in the next stage.</p>'+
- '<p>Select another country on the map to explore.</p>';
- svg.selectAll(".country")
- .classed("selected",d=>d===feature);
+  selected = feature;
+
+  const id = String(feature.id);
+  const name = countryNames[id] ||
+    feature.properties.name ||
+    "Unknown Country";
+
+  document.getElementById("countryName").textContent = name;
+
+  document.getElementById("leaderList").innerHTML = `
+    <h3>${name}</h3>
+    <p>🌍 GLOBAL OPINION</p>
+    <p>World leaders directory</p>
+    <p>Leader profiles are being added and verified.</p>
+    <p>Both Support and Remove from Office voting will be available.</p>
+  `;
+
+  svg.selectAll(".country")
+    .classed("selected", d => d === feature);
 }
-
-d3.json("https://cdn.jsdelivr.net/npm/world-atlas@2/countries-110m.json")
-.then(world=>{
- countries=topojson.feature(world,world.objects.countries).features;
- svg.selectAll("path")
- .data(countries)
- .join("path")
- .attr("class","country")
- .attr("d",path)
- .on("click",(event,d)=>selectCountry(d));
-
- document.getElementById("mapStatus").textContent =
- "World map loaded. Select a country.";
-})
-.catch(()=>{
- document.getElementById("mapStatus").textContent =
- "Map could not load. Please check your internet connection.";
-});
-</script>
-</body>
-</html>
+ 
