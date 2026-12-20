@@ -1,125 +1,142 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>GLOBAL OPINION</title>
-<script src="https://cdn.jsdelivr.net/npm/d3@7"></script>
-<script src="https://cdn.jsdelivr.net/npm/topojson-client@3"></script>
 <style>
 *{box-sizing:border-box}
-body{margin:0;background:#101b2d;color:white;font-family:Arial,sans-serif}
-header{text-align:center;padding:24px 12px;background:#172943}
-header h1{color:#60a5fa;margin:0;font-size:30px;letter-spacing:2px}
-header p{color:#cbd5e1}
-nav{display:flex;justify-content:center;gap:20px;padding:16px;flex-wrap:wrap}
-a{color:#93c5fd;text-decoration:none}
-.hero{text-align:center;padding:35px 15px}
-.hero h2{font-size:30px}
-.hero p,.muted{color:#bdc9d9}
-section{max-width:1000px;margin:auto;padding:20px 15px}
-.mapbox{background:#172943;border-radius:15px;padding:12px}
-#map{width:100%;height:400px;display:block}
-.country{fill:#315477;stroke:#101b2d;stroke-width:.6;cursor:pointer}
-.country:hover{fill:#60a5fa}
-.selected{fill:#e0b45c}
-.mapnote{text-align:center;color:#bdc9d9;font-size:13px}
-.card{background:#1c304c;padding:20px;border-radius:12px;margin:12px 0}
-button{padding:12px 18px;border:0;border-radius:8px;color:white;font-weight:bold;margin:5px;cursor:pointer}
-.support{background:#2563eb}
-.remove{background:#c24141}
-button:disabled{opacity:.5}
-#countryName{color:#60a5fa}
-footer{text-align:center;padding:25px;color:#94a3b8}
+body{margin:0;background:#071426;color:white;font-family:Arial,sans-serif}
+header{text-align:center;padding:25px 10px;background:#102747}
+h1{color:#48a9ff;margin:5px}
+header p{color:#c5d8ed}
+nav{text-align:center;padding:15px}
+nav a{color:#65baff;margin:10px;text-decoration:none}
+main{max-width:1100px;margin:auto;padding:15px}
+h2{color:#55b5ff}
+#map{width:100%;min-height:300px;background:#102747;border-radius:12px}
+.country{fill:#2875a8;stroke:#071426;stroke-width:.5;cursor:pointer}
+.country:hover{fill:#55c5ff}
+.country.selected{fill:#f0b84b}
+#leaderList{background:#102747;padding:20px;border-radius:12px;margin-top:20px;min-height:100px}
+.muted{color:#b6c8dc}
+footer{text-align:center;padding:25px;color:#a9bfd5}
+button{background:#1684d8;color:white;border:0;border-radius:7px;padding:12px;margin:5px}
 </style>
 </head>
 <body>
+
 <header>
 <h1>GLOBAL OPINION</h1>
-<p>THE WORLD'S VOICE</p>
+<p>One World. Every Voice.</p>
 </header>
 
 <nav>
 <a href="#home">Home</a>
-<a href="#mapsection">World Map</a>
+<a href="#world">World Map</a>
 <a href="#leaders">Leaders</a>
 <a href="#about">About</a>
 </nav>
 
-<div class="hero" id="home">
-<h2>Your Voice. Your Opinion.</h2>
-<p>Explore countries and share your opinion about world leaders.</p>
-</div>
+<main>
+<section id="home">
+<h2>Welcome to Global Opinion</h2>
+<p class="muted">Explore countries and discover their political leaders. Make your voice heard.</p>
+</section>
 
-<section id="mapsection">
-<h2>🌍 Explore World Map</h2>
-<div class="mapbox">
-<svg id="map" viewBox="0 0 900 430"></svg>
-<p class="mapnote">Tap any country to explore its leaders.</p>
-</div>
-<p id="mapStatus" class="muted">Loading world map...</p>
+<section id="world">
+<h2>Explore the World</h2>
+<p class="muted">Tap any country on the map.</p>
+<div id="map"></div>
+<p id="status" class="muted">Loading world map...</p>
 </section>
 
 <section id="leaders">
-<h2>Country: <span id="countryName">Not Selected</span></h2>
-<h3>World Leaders</h3>
-<div id="leaderList" class="card">
-Select a country on the map to view its leaders.
+<h2>Country & Leaders</h2>
+<div id="leaderList">
+Select a country on the map to explore.
 </div>
 </section>
 
 <section id="about">
-<h2>About GLOBAL OPINION</h2>
-<p>A platform for people around the world to express their opinions about political leaders.</p>
-<p class="muted">Polls represent participating users, not the entire world's population.</p>
+<h2>About Global Opinion</h2>
+<p class="muted">A public opinion platform where people can explore world leadership and express their views.</p>
 </section>
+</main>
 
-<footer>© 2026 GLOBAL OPINION</footer>
+<footer>GLOBAL OPINION © 2026</footer>
+
+<script src="https://cdn.jsdelivr.net/npm/d3@7"></script>
+<script src="https://cdn.jsdelivr.net/npm/topojson-client@3"></script>
 
 <script>
+const width = 960;
+const height = 500;
+
+const svg = d3.select("#map")
+.append("svg")
+.attr("viewBox", `0 0 ${width} ${height}`)
+.attr("width", "100%")
+.attr("height", "auto");
+
+const projection = d3.geoNaturalEarth1()
+.scale(165)
+.translate([width/2, height/2]);
+
+const path = d3.geoPath(projection);
+
 const countryNames = {
-586:"Pakistan",
-840:"United States",
-826:"United Kingdom",
-356:"India",
-276:"Germany",
-250:"France",
-643:"Russia",
-156:"China",
-682:"Saudi Arabia",
-364:"Iran",
-275:"Palestine",
+"586":"Pakistan",
+"840":"United States",
+"826":"United Kingdom",
+"356":"India",
+"276":"Germany",
+"250":"France",
+"643":"Russia",
+"156":"China",
+"682":"Saudi Arabia",
+"364":"Iran",
 "275":"Palestine"
 };
 
-let selected = null;
-let countries = [];
-
-const svg = d3.select("#map");
-const projection = d3.geoNaturalEarth1()
-.scale(155).translate([450,215]);
-const path = d3.geoPath(projection);
-
-
 function selectCountry(feature) {
-  selected = feature;
+const id = String(feature.id);
+const name = countryNames[id] ||
+feature.properties.name || "Unknown Country";
 
-  const id = String(feature.id);
-  const name = countryNames[id] ||
-    feature.properties.name ||
-    "Unknown Country";
+document.getElementById("leaderList").innerHTML =
+"<h3>" + name + "</h3>" +
+"<p>Leader profiles are being added and verified.</p>" +
+"<p>Support and Remove from Office voting will be introduced in a later stage.</p>";
 
-  document.getElementById("countryName").textContent = name;
-
-  document.getElementById("leaderList").innerHTML = `
-    <h3>${name}</h3>
-    <p>🌍 GLOBAL OPINION</p>
-    <p>World leaders directory</p>
-    <p>Leader profiles are being added and verified.</p>
-    <p>Both Support and Remove from Office voting will be available.</p>
-  `;
-
-  svg.selectAll(".country")
-    .classed("selected", d => d === feature);
+svg.selectAll(".country")
+.classed("selected", d => d === feature);
 }
- 
+
+d3.json("https://cdn.jsdelivr.net/npm/world-atlas@2/countries-110m.json")
+.then(world => {
+const countries = topojson.feature(
+world, world.objects.countries
+).features;
+
+svg.selectAll(".country")
+.data(countries)
+.enter()
+.append("path")
+.attr("class", "country")
+.attr("d", path)
+.on("click", (event, d) => selectCountry(d));
+
+document.getElementById("status").textContent =
+"World map loaded. Select a country.";
+})
+.catch(error => {
+document.getElementById("status").textContent =
+"Map could not load. Please refresh the page and try again.";
+console.error(error);
+});
+</script>
+
+</body>
+</html>
