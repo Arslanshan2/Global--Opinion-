@@ -100,7 +100,30 @@ const countryNames = {
 "275":"Palestine"
 };
 
-function selectCountry(feature) {
+function selectCountry(feature) { 
+  
+const leadersData = {
+  "586": [
+    { name: "Asif Ali Zardari", role: "President" },
+    { name: "Shehbaz Sharif", role: "Prime Minister" }
+  ],
+  "275": [
+    { name: "Mahmoud Abbas", role: "President" },
+    { name: "Mohammad Mustafa", role: "Prime Minister" }
+  ],
+  "840": [
+    { name: "Donald Trump", role: "President" }
+  ],
+  "826": [
+    { name: "King Charles III", role: "King" },
+    { name: "Keir Starmer", role: "Prime Minister" }
+  ],
+  "356": [
+    { name: "Droupadi Murmu", role: "President" },
+    { name: "Narendra Modi", role: "Prime Minister" }
+  ]
+};
+  
 const id = String(feature.id);
 const name = countryNames[id] ||
 feature.properties.name || "Unknown Country";
